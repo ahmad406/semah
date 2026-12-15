@@ -1,0 +1,80 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "overdue_days",
+  "warning_days_before",
+  "column_break_1",
+  "email_template",
+  "recipients_section",
+  "recipients",
+  "cc"
+ ],
+ "fields": [
+  {
+   "description": "Block Receiving Note, Preparation Order and Delivery Note of a customer when any Sales Invoice is unpaid this many days after its due date. Set 0 to disable.",
+   "fieldname": "overdue_days",
+   "fieldtype": "Int",
+   "label": "No of Days",
+   "reqd": 1
+  },
+  {
+   "description": "Send a warning email this many days before the block starts. Set 0 to disable.",
+   "fieldname": "warning_days_before",
+   "fieldtype": "Int",
+   "label": "Warning Mail Before (Days)"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email_template",
+   "fieldtype": "Link",
+   "label": "Email Template",
+   "options": "Email Template"
+  },
+  {
+   "fieldname": "recipients_section",
+   "fieldtype": "Section Break",
+   "label": "Warning Mail Recipients"
+  },
+  {
+   "description": "Separate multiple emails with comma",
+   "fieldname": "recipients",
+   "fieldtype": "Small Text",
+   "label": "Recipients"
+  },
+  {
+   "description": "Separate multiple emails with comma",
+   "fieldname": "cc",
+   "fieldtype": "Small Text",
+   "label": "CC"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-15 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Semah",
+ "name": "Warehouse Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
