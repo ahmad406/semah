@@ -120,6 +120,15 @@ doc_events = {
      "Batch": {
 		"validate" : "semah.custom_script.batch.batch.validate",
 	},
+	"Stock Entry": {
+		"validate" : "semah.semah.utils.overdue_block.validate_stock_entry",
+	},
+	"Delivery Note": {
+		"validate" : "semah.semah.utils.overdue_block.validate_customer_doc",
+	},
+	"Preparation Order Note": {
+		"validate" : "semah.semah.utils.overdue_block.validate_customer_doc",
+	},
      "Sales Invoice": {
 		"validate" : "semah.custom_script.sales_invoice.sales_invoice.validate",
 	},
@@ -136,7 +145,8 @@ doc_events = {
 scheduler_events = {
 
 	"daily": [
-		"semah.custom_script.customer.customer.send_repo_to_all_customers"
+		"semah.custom_script.customer.customer.send_repo_to_all_customers",
+		"semah.semah.utils.overdue_block.send_warning_mails"
 	],
 
 }
