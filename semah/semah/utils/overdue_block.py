@@ -24,11 +24,22 @@ def get_blocking_invoices(customer, days=None):
 	)
 
 
+def _get_exempt_customers(settings):
+	return {row.customer for row in (settings.exempt_customers or [])}
+
+
+def _get_exempt_doctypes(settings):
+	return {row.document_type for row in (settings.exempt_doctypes or [])}
+
+
 def assert_no_overdue_invoices(customer):
+	settings = frappe.get_cached_doc("Warehouse Settings")
+	if customer in _get_exempt_customers(settings):
+		return
 	invoices = get_blocking_invoices(customer)
 	if not invoices:
 		return
-	days = get_overdue_days()
+	days = settings.overdue_days or 0
 	rows = ", ".join(
 		_("{0} (due {1}, {2} days)").format(i.name, i.due_date, date_diff(today(), i.due_date))
 		for i in invoices
@@ -42,11 +53,17 @@ def assert_no_overdue_invoices(customer):
 
 
 def validate_stock_entry(doc, method=None):
+	settings = frappe.get_cached_doc("Warehouse Settings")
+	if "Stock Entry" in _get_exempt_doctypes(settings):
+		return
 	if doc.stock_entry_type == "Material Receipt":
 		assert_no_overdue_invoices(doc.get("customer_nm"))
 
 
 def validate_customer_doc(doc, method=None):
+	settings = frappe.get_cached_doc("Warehouse Settings")
+	if doc.doctype in _get_exempt_doctypes(settings):
+		return
 	assert_no_overdue_invoices(doc.customer)
 
 
@@ -56,6 +73,7 @@ def send_warning_mails():
 	if not (days and before and settings.recipients and settings.email_template):
 		return
 
+	exempt_customers = _get_exempt_customers(settings)
 	template = frappe.get_doc("Email Template", settings.email_template)
 	recipients = [e.strip() for e in settings.recipients.split(",") if e.strip()]
 	cc = [e.strip() for e in (settings.cc or "").split(",") if e.strip()]
@@ -76,6 +94,8 @@ def send_warning_mails():
 		by_customer.setdefault(invoice.customer, []).append(invoice)
 
 	for customer, rows in by_customer.items():
+		if customer in exempt_customers:
+			continue
 		marker = f"owm-{customer}-{today()}"
 		if frappe.db.exists(
 			"Email Queue",

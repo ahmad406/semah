@@ -8,6 +8,9 @@
   "warning_days_before",
   "column_break_1",
   "email_template",
+  "block_exemptions_section",
+  "exempt_customers",
+  "exempt_doctypes",
   "recipients_section",
   "recipients",
   "cc"
@@ -37,6 +40,25 @@
    "options": "Email Template"
   },
   {
+   "fieldname": "block_exemptions_section",
+   "fieldtype": "Section Break",
+   "label": "Block Exemptions"
+  },
+  {
+   "description": "These customers are never blocked regardless of overdue invoices.",
+   "fieldname": "exempt_customers",
+   "fieldtype": "Table",
+   "label": "Exempt Customers",
+   "options": "Overdue Exempt Customer"
+  },
+  {
+   "description": "These document types are not blocked for any customer.",
+   "fieldname": "exempt_doctypes",
+   "fieldtype": "Table",
+   "label": "Exempt DocTypes",
+   "options": "Overdue Exempt DocType"
+  },
+  {
    "fieldname": "recipients_section",
    "fieldtype": "Section Break",
    "label": "Warning Mail Recipients"
@@ -57,7 +79,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-15 12:00:00.000000",
+ "modified": "2026-12-16 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Semah",
  "name": "Warehouse Settings",
