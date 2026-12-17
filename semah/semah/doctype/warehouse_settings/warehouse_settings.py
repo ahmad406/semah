@@ -3,7 +3,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import validate_email_address
 
-ALLOWED_EXEMPT_DOCTYPES = {"Stock Entry", "Delivery Note", "Preparation Order Note"}
+ALLOWED_EXEMPT_DOCTYPES = {"Stock Entry", "Delivery Request", "Delivery Note", "Preparation Order Note"}
 
 
 class WarehouseSettings(Document):
