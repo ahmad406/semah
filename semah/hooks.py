@@ -123,6 +123,9 @@ doc_events = {
 	"Stock Entry": {
 		"validate" : "semah.semah.utils.overdue_block.validate_stock_entry",
 	},
+	"Delivery Request": {
+		"validate" : "semah.semah.utils.overdue_block.validate_customer_doc",
+	},
 	"Delivery Note": {
 		"validate" : "semah.semah.utils.overdue_block.validate_customer_doc",
 	},
