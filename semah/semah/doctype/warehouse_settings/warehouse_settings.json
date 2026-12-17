@@ -4,6 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "overdue_based_on",
   "overdue_days",
   "warning_days_before",
   "column_break_1",
@@ -17,7 +18,15 @@
  ],
  "fields": [
   {
-   "description": "Block Receiving Note, Delivery Request, Preparation Order and Delivery Note of a customer when any Sales Invoice is unpaid this many days after its due date. Set 0 to disable.",
+   "default": "Due Date",
+   "fieldname": "overdue_based_on",
+   "fieldtype": "Select",
+   "label": "Overdue Based On",
+   "options": "Due Date\nInvoice Date",
+   "reqd": 1
+  },
+  {
+   "description": "Block Receiving Note, Delivery Request, Preparation Order and Delivery Note of a customer when any Sales Invoice is unpaid this many days after its due date or invoice date, as selected above. Set 0 to disable.",
    "fieldname": "overdue_days",
    "fieldtype": "Int",
    "label": "No of Days",
@@ -79,7 +88,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-17 12:00:00.000000",
+ "modified": "2026-12-17 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Semah",
  "name": "Warehouse Settings",

@@ -7,20 +7,26 @@ def get_overdue_days():
 	return frappe.db.get_single_value("Warehouse Settings", "overdue_days") or 0
 
 
+def get_date_field():
+	based_on = frappe.db.get_single_value("Warehouse Settings", "overdue_based_on")
+	return "posting_date" if based_on == "Invoice Date" else "due_date"
+
+
 def get_blocking_invoices(customer, days=None):
 	days = get_overdue_days() if days is None else days
 	if not customer or not days:
 		return []
+	date_field = get_date_field()
 	return frappe.get_all(
 		"Sales Invoice",
 		filters={
 			"customer": customer,
 			"docstatus": 1,
 			"outstanding_amount": [">", 0],
-			"due_date": ["<=", add_days(today(), -days)],
+			date_field: ["<=", add_days(today(), -days)],
 		},
-		fields=["name", "due_date", "outstanding_amount"],
-		order_by="due_date",
+		fields=["name", "posting_date", "due_date", "outstanding_amount"],
+		order_by=date_field,
 	)
 
 
@@ -40,13 +46,17 @@ def assert_no_overdue_invoices(customer):
 	if not invoices:
 		return
 	days = settings.overdue_days or 0
+	date_field = get_date_field()
+	date_label = _("invoice date") if date_field == "posting_date" else _("due date")
 	rows = ", ".join(
-		_("{0} (due {1}, {2} days)").format(i.name, i.due_date, date_diff(today(), i.due_date))
+		_("{0} ({1} {2}, {3} days)").format(
+			i.name, date_label, i[date_field], date_diff(today(), i[date_field])
+		)
 		for i in invoices
 	)
 	frappe.throw(
-		_("Customer {0} has Sales Invoice(s) unpaid for more than {1} days after due date: {2}").format(
-			frappe.bold(customer), days, rows
+		_("Customer {0} has Sales Invoice(s) unpaid for more than {1} days after {2}: {3}").format(
+			frappe.bold(customer), days, date_label, rows
 		),
 		title=_("Overdue Invoices"),
 	)
@@ -78,15 +88,24 @@ def send_warning_mails():
 	recipients = [e.strip() for e in settings.recipients.split(",") if e.strip()]
 	cc = [e.strip() for e in (settings.cc or "").split(",") if e.strip()]
 	warning_after = days - before
+	date_field = get_date_field()
 
 	invoices = frappe.get_all(
 		"Sales Invoice",
 		filters={
 			"docstatus": 1,
 			"outstanding_amount": [">", 0],
-			"due_date": add_days(today(), -warning_after),
+			date_field: add_days(today(), -warning_after),
 		},
-		fields=["name", "customer", "customer_name", "due_date", "outstanding_amount", "currency"],
+		fields=[
+			"name",
+			"customer",
+			"customer_name",
+			"posting_date",
+			"due_date",
+			"outstanding_amount",
+			"currency",
+		],
 		order_by="customer, name",
 	)
 	by_customer = {}
@@ -110,7 +129,7 @@ def send_warning_mails():
 			"currency": rows[0].currency,
 			"days_before_block": before,
 			"overdue_days": days,
-			"block_date": add_days(rows[0].due_date, days),
+			"block_date": add_days(rows[0][date_field], days),
 		}
 		mail = template.get_formatted_email(context)
 		try:
