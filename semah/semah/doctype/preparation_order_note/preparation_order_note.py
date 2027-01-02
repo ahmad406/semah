@@ -81,6 +81,7 @@ class PreparationOrderNote(Document):
 	@frappe.whitelist()
 	def update_storage_details(self):
 		all_rows = []
+		errors = []
 
 		for itm in self.item_grid:
 			item_code = itm.item_code
@@ -90,7 +91,8 @@ class PreparationOrderNote(Document):
 				continue
 
 			if qty_required <= 0:
-				frappe.throw(f"Delivery qty can't be {qty_required} for item {item_code}")
+				errors.append(f"Row {itm.idx}: delivery qty can't be {qty_required} for item <b>{item_code}</b>")
+				continue
 
 			has_batch_no = frappe.db.get_value("Item", item_code, "has_batch_no")
 
@@ -150,7 +152,13 @@ class PreparationOrderNote(Document):
 			if qty_required > 0:
 				held_qty = get_held_free_qty(item_code)
 				hint = f" ({held_qty} more is in bins on hold)" if held_qty else ""
-				frappe.throw(f"Insufficient stock for item {item_code}{hint}")
+				errors.append(
+					f"Row {itm.idx}: item <b>{item_code}</b> needs {flt(itm.qty_required)}, "
+					f"short by {flt(qty_required, 3)}{hint}"
+				)
+
+		if errors:
+			frappe.throw(errors, title=_("Insufficient Stock"), as_list=True)
 
 		# Sort rows by bin location for better readability
 		all_rows.sort(key=lambda x: x.get("bin_location_name") or "")
